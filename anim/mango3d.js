@@ -85,12 +85,13 @@
       new THREE.CylinderGeometry(.035, .05, .24, 10),
       new THREE.MeshStandardMaterial({ color: 0x5b3d22, roughness: .8 })
     );
-    tallo.position.set(.12, 1.55, 0); tallo.rotation.z = -.25;
+    // La punta superior del riñón queda en x = .92·0 − .38 + .14 = −.24, y = 1.48: el tallo nace ahí, no en el eje
+    tallo.position.set(-.22, 1.56, 0); tallo.rotation.z = .2;
     g.add(tallo);
     if (conHoja) {
       if (!_geoHoja) _geoHoja = geoHoja();
       const h = new THREE.Mesh(_geoHoja, new THREE.MeshStandardMaterial({ color: 0x2f7d38, roughness: .48, side: THREE.DoubleSide }));
-      h.position.set(.14, 1.62, 0);
+      h.position.set(-.2, 1.6, 0);
       h.rotation.set(.32, .4, -.35);
       h.castShadow = true;
       g.add(h);

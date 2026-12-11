@@ -16,9 +16,10 @@ const cols = [1, 2, 3, 4, 5].map((niv, i) => {
 });
 
 // Mango Kent fresco girando suavemente en primer plano junto al primer pallet
-const m = M3.mango(.34, true);
-m.position.set(-2.35, .34, 1.05);
-m.rotation.x = 1.35;
+// De pie (la base del mango está a 1.48·escala bajo su centro) y girando sobre el eje vertical, sin volteretas
+const m = M3.mango(.3, true);
+m.position.set(-2.35, 1.48 * .3 + .02, 1.05);
+m.rotation.z = .12;
 E.s.add(m);
 
 M3.animar(E, t => {
@@ -27,7 +28,7 @@ M3.animar(E, t => {
     p.scale.set(.62, Math.max(.001, .62 * k), .62);
     p.rotation.y = Math.sin(t * .4 + i * .3) * .05;
   });
-  m.rotation.z = t * .6;
+  m.rotation.y = t * .6;
   E.c.position.x = .2 + Math.sin(t * .18) * .55;
   E.c.lookAt(0, 1.0, 0);
 });
