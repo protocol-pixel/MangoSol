@@ -1,0 +1,140 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Planta MangoSol de 600 m² en Sullana (flujo en U)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><script src="../lib/three.min.js"></script><script src="mango3d.js"></script><script>
+// Maqueta isométrica en corte de la nave de 600 m² (40×16 m) en Sullana:
+// se ensamblan terreno, nave, cámara fría, línea y túnel híbrido, y los lotes recorren la U del camión al contenedor.
+const E = M3.escena({ cam: [-7.5, 9.6, 13.8], mira: [.4, .2, .2], fov: 28 });
+E.key.position.set(9, 14, 10);
+Object.assign(E.key.shadow.camera, { left: -12, right: 12, top: 10, bottom: -10 });
+
+const mat = (c, r = .65, m = 0, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: m }, extra));
+const mArena = mat(0xdacbb2, .92);
+const mAsfalto = mat(0x46484a, .85);
+const mEpoxi = mat(0xe8e4dc, .45);
+const mEpoxiLimpia = mat(0xdde7e1, .4);
+const mMuro = mat(0xf4f0e8, .55);
+const mAcero = mat(0x8e99a2, .32, .65);
+const mTunel = mat(0xc8650a, .42, .25);
+const mVidrio = new THREE.MeshPhysicalMaterial({ color: 0x9ad0c8, roughness: .15, transparent: true, opacity: .36 });
+const mAzulCont = mat(0x123b68, .48, .35);
+
+const mk = (w, h, d, mt, x, y, z, p) => {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt);
+  o.position.set(x, y, z); o.castShadow = o.receiveShadow = true;
+  if (p) p.add(o); return o;
+};
+
+// 1) Terreno y patio de maniobras
+const gTerreno = new THREE.Group(); E.s.add(gTerreno);
+mk(15.2, .18, 9.6, mArena, -.3, -.1, .1, gTerreno);
+mk(4.2, .05, 8.2, mAsfalto, -5.2, .01, .1, gTerreno);
+mk(9.2, .08, 2.25, mEpoxi, 1.3, .04, -1.12, gTerreno);        // zona sucia (norte)
+mk(9.2, .08, 2.25, mEpoxiLimpia, 1.3, .04, 1.12, gTerreno);   // zona limpia (sur)
+
+// 2) Nave industrial de 600 m² en corte (muros perimetrales, columnas, cerchas y división sanitaria de vidrio)
+const gNave = new THREE.Group(); E.s.add(gNave);
+mk(9.25, .95, .12, mMuro, 1.3, .52, -2.26, gNave);            // muro norte
+mk(.12, .95, 4.56, mMuro, 5.88, .52, 0, gNave);               // muro este
+mk(9.25, .36, .12, mMuro, 1.3, .23, 2.26, gNave);             // muro sur rebajado en corte para ver el interior
+mk(.12, .95, 1.5, mMuro, -3.28, .52, -1.5, gNave);            // muro oeste recepción
+mk(.12, .95, 1.4, mMuro, -3.28, .52, 1.55, gNave);            // muro oeste despacho
+mk(7.4, .78, .06, mVidrio, .45, .44, 0, gNave);               // mampara sanitaria zona sucia | zona limpia
+// Columnas y pórticos estructurales de acero
+for (let x = -3.2; x <= 5.8; x += 1.8) {
+  mk(.1, 1.45, .1, mAcero, x, .76, -2.22, gNave);
+  mk(.1, 1.45, .1, mAcero, x, .76, 2.22, gNave);
+  mk(.07, .08, 4.52, mAcero, x, 1.48, 0, gNave);
+}
+// Cubierta parcial sobre el extremo este y colector de presecado solar
+mk(2.4, .06, 4.65, mat(0xd5cfc4, .5, .2), 4.75, 1.54, 0, gNave);
+const panelSolar = mk(1.7, .05, 2.2, new THREE.MeshPhysicalMaterial({ color: 0x224866, roughness: .2, metalness: .4 }), 4.85, 1.62, -.9, gNave);
+panelSolar.rotation.z = -.08;
+
+// 3) Equipos principales en el recorrido en U (Áreas 1 a 8)
+const gEquipos = new THREE.Group(); E.s.add(gEquipos);
+// Área 2: cámara fría (12-14 °C)
+mk(1.45, .74, 1.35, mat(0xd8e6ec, .35, .2), -1.1, .45, -1.15, gEquipos);
+// Área 3 y 4: tina de lavado y mesas de pelado en inox
+mk(1.15, .38, .85, mAcero, .75, .27, -1.15, gEquipos);
+mk(1.1, .04, .75, mat(0x52b6d4, .2), .75, .47, -1.15, gEquipos);
+mk(1.75, .34, .82, mAcero, 2.65, .25, -1.15, gEquipos);
+// Área 5B: túnel de secado GLP en el giro de la U (este)
+mk(1.35, .86, 2.85, mAcero, 4.75, .51, 0, gEquipos);
+mk(1.38, .36, 2.3, mTunel, 4.75, .52, 0, gEquipos);
+const luzTunel = new THREE.PointLight(0xff9638, 1.8, 4.5, 2);
+luzTunel.position.set(4.5, .7, 0); gEquipos.add(luzTunel);
+// Área 6 y 7: enfriado, detector de metales PCC 2 y mesa de envasado
+mk(.42, .56, .9, mat(0x25855a, .45), 2.9, .36, 1.12, gEquipos);
+mk(1.65, .32, .78, mAcero, 1.35, .24, 1.12, gEquipos);
+// Área 8: pallets de producto terminado listos para despacho
+const p1 = M3.pallet(2, true); p1.scale.setScalar(.42); p1.position.set(-.9, .08, .88); gEquipos.add(p1);
+const p2 = M3.pallet(2, true); p2.scale.setScalar(.42); p2.position.set(-1.65, .08, 1.35); gEquipos.add(p2);
+
+// 4) Camión blanco de mango fresco (ingreso norte-oeste) y contenedor azul de 20 pies (despacho sur-oeste)
+const camion = new THREE.Group(); E.s.add(camion);
+mk(1.85, .82, 1.08, mat(0xf5f3ee, .35), -.2, .58, 0, camion);  // furgón
+mk(.68, .66, 1.0, mat(0xe8e4dc, .4), -1.52, .5, 0, camion);    // cabina
+mk(.08, .28, .88, mat(0x223038, .15), -1.87, .58, 0, camion);  // parabrisas
+[-1.45, -.65, .42].forEach(wx => {
+  [-.52, .52].forEach(wz => {
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .14, 16), mat(0x232323, .85));
+    r.rotation.x = Math.PI / 2; r.position.set(wx, .2, wz); camion.add(r);
+  });
+});
+const jCam = M3.jaba(0x2e7d41, true); jCam.scale.setScalar(.45); jCam.position.set(.82, .22, 0); camion.add(jCam);
+camion.position.set(-4.85, .03, -1.15);
+
+const cont = new THREE.Group(); E.s.add(cont);
+mk(2.45, .96, 1.12, mAzulCont, 0, .64, 0, cont);
+for (let gx = -1.05; gx <= 1.05; gx += .21) mk(.04, .88, 1.15, mAzulCont, gx, .64, 0, cont);
+mk(2.6, .12, 1.06, mat(0x2c2f33, .7), -.08, .14, 0, cont);
+cont.position.set(-4.75, .03, 1.12);
+
+// Lotes animados que recorren la U completa: mango fresco → láminas ámbar → cajas MangoSol
+const rutaU = [
+  [-3.1, -1.12], [-1.1, -1.12], [.8, -1.12], [2.8, -1.12],
+  [4.65, -1.0], [4.65, 1.0],
+  [2.8, 1.12], [1.1, 1.12], [-.9, 1.12], [-3.1, 1.12]
+];
+function posRuta(u) {
+  const n = rutaU.length - 1, f = u * n, i = Math.min(Math.floor(f), n - 1), k = f - i;
+  return [
+    rutaU[i][0] + (rutaU[i + 1][0] - rutaU[i][0]) * k,
+    rutaU[i][1] + (rutaU[i + 1][1] - rutaU[i][1]) * k
+  ];
+}
+const lotes = Array.from({ length: 7 }, (_, i) => {
+  const gr = new THREE.Group();
+  const m = M3.mango(.16); m.rotation.x = Math.PI / 2; gr.add(m);
+  const cj = M3.caja10kg(); cj.scale.setScalar(.48); cj.visible = false; gr.add(cj);
+  E.s.add(gr);
+  return { gr, m, cj, fase: i / 7 };
+});
+
+M3.animar(E, t => {
+  gTerreno.scale.y = M3.ease(t / .55);
+  const pN = M3.ease((t - .28) / .65); gNave.scale.y = Math.max(.001, pN); gNave.visible = t > .25;
+  const pE = M3.ease((t - .62) / .65); gEquipos.scale.y = Math.max(.001, pE); gEquipos.visible = t > .6;
+
+  const pV = M3.ease((t - .95) / .8);
+  camion.position.x = -7.2 + (-4.85 + 7.2) * pV;
+  cont.position.x = -7.4 + (-4.75 + 7.4) * pV;
+
+  luzTunel.intensity = 1.7 + Math.sin(t * 2.6) * .35;
+  lotes.forEach(L => {
+    L.gr.visible = t > 1.35;
+    if (!L.gr.visible) return;
+    const u = ((t - 1.35) * .11 + L.fase) % 1;
+    const [lx, lz] = posRuta(u);
+    L.gr.position.set(lx, .24, lz);
+    const seco = u > .54;
+    L.m.visible = !seco;
+    L.cj.visible = seco;
+    L.m.rotation.z = t * 1.8;
+  });
+
+  E.c.position.x = -7.2 + Math.sin(t * .16) * 1.35;
+  E.c.position.z = 13.6 + Math.cos(t * .16) * .7;
+  E.c.lookAt(.5, .25, .1);
+});
+</script></body></html>

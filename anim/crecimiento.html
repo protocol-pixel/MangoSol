@@ -1,0 +1,34 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cinco años de creación de valor en pallets de exportación MangoSol</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><script src="../lib/three.min.js"></script><script src="mango3d.js"></script><script>
+// Cinco columnas ascendentes de pallets y cajas MangoSol de 10 kg (EVA creciente los 5 años) + mango Kent emblema.
+const E = M3.escena({ cam: [.2, 3.5, 8.8], mira: [0, 1.05, 0], fov: 27 });
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(24, 14), new THREE.ShadowMaterial({ opacity: .24 }));
+suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; E.s.add(suelo);
+
+const cols = [1, 2, 3, 4, 5].map((niv, i) => {
+  const p = M3.pallet(niv, true);
+  p.scale.setScalar(.62);
+  const x = (i - 2) * 1.12;
+  p.position.set(x, 0, (2 - i) * .08);
+  E.s.add(p);
+  return { p, i };
+});
+
+// Mango Kent fresco girando suavemente en primer plano junto al primer pallet
+const m = M3.mango(.34, true);
+m.position.set(-2.35, .34, 1.05);
+m.rotation.x = 1.35;
+E.s.add(m);
+
+M3.animar(E, t => {
+  cols.forEach(({ p, i }) => {
+    const k = M3.ease((t - .15 - i * .16) / .75);
+    p.scale.set(.62, Math.max(.001, .62 * k), .62);
+    p.rotation.y = Math.sin(t * .4 + i * .3) * .05;
+  });
+  m.rotation.z = t * .6;
+  E.c.position.x = .2 + Math.sin(t * .18) * .55;
+  E.c.lookAt(0, 1.0, 0);
+});
+</script></body></html>

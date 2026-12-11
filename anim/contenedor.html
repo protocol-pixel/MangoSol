@@ -1,0 +1,77 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Despacho de pallets MangoSol en contenedor de 20 pies a Paita</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><script src="../lib/three.min.js"></script><script src="mango3d.js"></script><script>
+// Andén del Área 8: los pallets envueltos en film entran al contenedor azul de 20 pies, se cierran las puertas y parte a Paita.
+const E = M3.escena({ cam: [-1.4, 3.2, 8.8], mira: [.4, .75, 0], fov: 25 });
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(36, 16), new THREE.ShadowMaterial({ opacity: .24 }));
+suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; E.s.add(suelo);
+
+const mat = (c, r = .6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+const mk = (w, h, d, mt, x, y, z, p = E.s) => {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt);
+  o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o;
+};
+
+// Andén de concreto de la planta a la izquierda
+mk(3.8, .68, 2.5, mat(0xdcd5c7, .75), -3.2, .34, 0);
+mk(3.82, .08, 2.54, mat(0xc8650a, .55), -3.2, .69, 0); // franja de seguridad del muelle
+const pEspera = M3.pallet(2, true); pEspera.scale.setScalar(.62); pEspera.position.set(-4.1, .73, -.42); E.s.add(pEspera);
+
+// Pallet en tránsito con transpaleta eléctrica
+const carro = new THREE.Group(); E.s.add(carro);
+mk(.52, .48, .66, mat(0xe08a1e, .45, .2), -.55, .28, 0, carro);
+mk(.08, .55, .08, mat(0x2d3134, .5), -.82, .62, 0, carro);
+const pCarga = M3.pallet(2, true); pCarga.scale.setScalar(.64); pCarga.position.set(.22, .05, 0); carro.add(pCarga);
+
+// Camión portacontenedor con contenedor azul corrugado de 20 pies (abierto hacia la izquierda)
+const trailer = new THREE.Group(); E.s.add(trailer);
+const mAzul = mat(0x123b68, .46, .35), mChasis = mat(0x2a2d30, .7, .3);
+mk(5.2, .16, 1.56, mChasis, 1.5, .58, 0, trailer);
+[-.4, .4, 2.7, 3.45].forEach(wx => {
+  [-.76, .76].forEach(wz => {
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .18, 20), mat(0x1f1f1f, .88));
+    r.rotation.x = Math.PI / 2; r.position.set(wx, .3, wz); trailer.add(r);
+  });
+});
+// Cabina tractora a la derecha
+mk(1.15, 1.35, 1.48, mat(0xf4f0e8, .36), 3.65, 1.32, 0, trailer);
+mk(.12, .52, 1.34, mat(0x1e2c34, .15, .3), 4.21, 1.5, 0, trailer);
+
+// Caja del contenedor (techo, piso y paredes laterales; boca izquierda abierta para ver entrar el pallet)
+const gCont = new THREE.Group(); gCont.position.set(.75, .66, 0); trailer.add(gCont);
+mk(3.6, .08, 1.54, mAzul, 0, .04, 0, gCont);
+mk(3.6, .08, 1.54, mAzul, 0, 1.56, 0, gCont);
+mk(3.6, 1.52, .07, mAzul, 0, .8, -.74, gCont);
+mk(.08, 1.52, 1.54, mAzul, 1.76, .8, 0, gCont);
+// Pared frontal recortada en ventana para ver los pallets cargados adentro
+mk(3.6, .24, .07, mAzul, 0, 1.44, .74, gCont);
+mk(3.6, .2, .07, mAzul, 0, .14, .74, gCont);
+for (let gx = -1.55; gx <= 1.55; gx += .26) mk(.04, 1.5, .06, mAzul, gx, .8, -.78, gCont);
+// Franja MangoSol en el contenedor
+mk(1.5, .22, .02, mat(0xc8650a, .45), .2, 1.44, .78, gCont);
+
+const pDentro1 = M3.pallet(2, true); pDentro1.scale.setScalar(.62); pDentro1.position.set(.95, .08, 0); gCont.add(pDentro1);
+const pDentro2 = M3.pallet(2, true); pDentro2.scale.setScalar(.62); pDentro2.position.set(-.05, .08, 0); gCont.add(pDentro2);
+
+// Puerta batiente trasera izquierda
+const pivPuerta = new THREE.Group(); pivPuerta.position.set(-1.8, .8, .74); gCont.add(pivPuerta);
+mk(.06, 1.44, .74, mAzul, 0, 0, -.37, pivPuerta);
+
+M3.animar(E, t => {
+  // Ciclo de 9 s: 0..3.5 entra el pallet, 3.5..5 se retira carro y cierra puerta, 5..7.2 sale rumbo a Paita, 7.2..9 llega contenedor nuevo
+  const c = (t % 9);
+  const entra = M3.ease(c / 2.6);
+  const retira = M3.ease((c - 2.8) / 1.1);
+  carro.position.set(-2.95 + entra * 2.15 - retira * 2.15, .73, 0);
+  pCarga.visible = c < 2.75 || c > 8.2;
+  pDentro2.visible = c >= 2.75 && c < 7.3;
+
+  const cierra = c < 3.6 ? 0 : c < 7.3 ? M3.ease((c - 3.6) / .8) : 1 - M3.ease((c - 7.8) / .8);
+  pivPuerta.rotation.y = -1.9 * (1 - cierra);
+
+  let tx = .55;
+  if (c >= 4.8 && c < 7.2) tx = .55 + Math.pow(M3.ease((c - 4.8) / 2.2), 1.6) * 10.5;
+  else if (c >= 7.2) tx = .55 - (1 - M3.ease((c - 7.2) / 1.5)) * .9;
+  trailer.position.x = tx;
+});
+</script></body></html>

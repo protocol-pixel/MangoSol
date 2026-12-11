@@ -1,0 +1,92 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cadena completa MangoSol: tres valles de Piura → planta en Sullana → contenedor a Paita</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><script src="../lib/three.min.js"></script><script src="mango3d.js"></script><script>
+// Panorama completo para el cierre del estudio:
+// Tres valles productores (izquierda) → camión de fruta → Planta MangoSol en Sullana (centro) → contenedor de 20 pies a Paita (derecha).
+const E = M3.escena({ cam: [0, 3.6, 13.5], mira: [0, .55, 0], fov: 17 });
+E.key.position.set(8, 14, 10);
+Object.assign(E.key.shadow.camera, { left: -18, right: 18, top: 8, bottom: -8 });
+
+const mat = (c, r = .65, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+const mk = (w, h, d, mt, x, y, z, p = E.s) => {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt);
+  o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o;
+};
+
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(50, 16), new THREE.ShadowMaterial({ opacity: .22 }));
+suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; E.s.add(suelo);
+
+// Carretera transversal Valles → Sullana → Puerto de Paita
+mk(24.5, .05, 1.35, mat(0x45484b, .85), 0, .025, .65);
+for (let lx = -11; lx <= 11; lx += 1.4) mk(.55, .055, .07, mat(0xe8dfc8, .6), lx, .028, .65);
+
+// 1) Izquierda: tres valles de abastecimiento (Tambogrande, San Lorenzo y Chira)
+const valles = new THREE.Group(); valles.position.set(-8.2, 0, -.55); E.s.add(valles);
+[[-1.85, 0, .92], [0, -.25, 1.08], [1.75, .1, .88]].forEach(([vx, vz, sc], idx) => {
+  const colina = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.25, .16, 20), mat(0x5a8f3e, .85));
+  colina.position.set(vx, .08, vz); valles.add(colina);
+  const arb = M3.arbolMango(sc); arb.position.set(vx, .14, vz); arb.rotation.y = idx * 1.5; valles.add(arb);
+});
+const jbV1 = M3.jaba(0x2e7d41, true); jbV1.scale.setScalar(.55); jbV1.position.set(-7.2, .05, .05); E.s.add(jbV1);
+const jbV2 = M3.jaba(0x1f5fa8, true); jbV2.scale.setScalar(.55); jbV2.position.set(-6.6, .05, .08); E.s.add(jbV2);
+
+// 2) Centro: Planta procesadora MangoSol en Sullana (600 m², presecado solar y túnel GLP)
+const planta = new THREE.Group(); planta.position.set(0, 0, -.55); E.s.add(planta);
+mk(4.8, 1.45, 2.2, mat(0xf4efe4, .52), 0, .72, 0, planta);
+mk(5.0, .12, 2.36, mat(0x25855a, .48), 0, 1.48, 0, planta);
+mk(1.8, .32, .06, mat(0xc8650a, .45), -.6, 1.12, 1.12, planta); // letrero fachada MangoSol
+// Ventana térmica del túnel de secado
+mk(1.35, .45, .06, new THREE.MeshBasicMaterial({ color: 0xffa644 }), 1.15, .68, 1.12, planta);
+// Colector solar en el techo
+const colSolar = mk(1.8, .06, 1.1, new THREE.MeshPhysicalMaterial({ color: 0x234c6b, roughness: .18, metalness: .45 }), 1.2, 1.6, -.2, planta);
+colSolar.rotation.x = .12;
+const chim = new THREE.Mesh(new THREE.CylinderGeometry(.1, .12, .45, 14), mat(0x88929a, .35, .6));
+chim.position.set(1.55, 1.72, -.2); planta.add(chim);
+
+// 3) Derecha: terminal portuario de Paita con pila de contenedores de exportación
+const puerto = new THREE.Group(); puerto.position.set(8.6, 0, -.55); E.s.add(puerto);
+mk(3.4, .16, 2.2, mat(0xcfc8ba, .78), 0, .08, 0, puerto);
+mk(1.9, .78, .88, mat(0x123b68, .48, .35), -.4, .55, -.35, puerto);
+mk(1.9, .78, .88, mat(0xc8650a, .48, .25), -.4, 1.33, -.35, puerto);
+mk(1.9, .78, .88, mat(0x25855a, .48, .25), .85, .55, .25, puerto);
+
+// Vehículo 1: camión blanco con jabas viajando de los 3 valles a la planta
+const camMango = new THREE.Group(); E.s.add(camMango);
+mk(1.2, .62, .72, mat(0xf6f3ec, .38), -.2, .45, 0, camMango);
+mk(.48, .5, .68, mat(0xe5dfd3, .42), .68, .39, 0, camMango);
+[-.55, .1, .68].forEach(wx => [-.34, .34].forEach(wz => {
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .1, 14), mat(0x222222, .85));
+  r.rotation.x = Math.PI / 2; r.position.set(wx, .14, wz); camMango.add(r);
+}));
+
+// Vehículo 2: camión con contenedor azul de 20 pies viajando de la planta en Sullana a Paita
+const camCont = new THREE.Group(); E.s.add(camCont);
+mk(1.55, .68, .74, mat(0x123b68, .45, .35), -.25, .48, 0, camCont);
+mk(.5, .52, .7, mat(0xf4efe6, .38), .82, .4, 0, camCont);
+[-.75, .15, .82].forEach(wx => [-.35, .35].forEach(wz => {
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .1, 14), mat(0x222222, .85));
+  r.rotation.x = Math.PI / 2; r.position.set(wx, .14, wz); camCont.add(r);
+}));
+
+const vap = Array.from({ length: 5 }, (_, i) => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), new THREE.MeshStandardMaterial({ color: 0xf9f5ec, transparent: true, opacity: .4 }));
+  E.s.add(m); return { m, f: i / 5 };
+});
+
+M3.animar(E, t => {
+  const u1 = (t * .18) % 1;
+  camMango.position.set(-6.4 + u1 * 4.2, .05, .65);
+  camMango.scale.setScalar(u1 < .08 ? u1 / .08 : u1 > .9 ? (1 - u1) / .1 : 1);
+
+  const u2 = ((t * .18) + .5) % 1;
+  camCont.position.set(2.4 + u2 * 4.6, .05, .65);
+  camCont.scale.setScalar(u2 < .08 ? u2 / .08 : u2 > .9 ? (1 - u2) / .1 : 1);
+
+  vap.forEach(v => {
+    const u = (t * .4 + v.f) % 1;
+    v.m.position.set(1.55, 1.98 + u * .85, -.75);
+    v.m.scale.setScalar(.5 + u * .9);
+    v.m.material.opacity = (1 - u) * .38;
+  });
+});
+</script></body></html>

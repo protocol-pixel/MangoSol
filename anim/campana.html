@@ -1,0 +1,73 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Campaña de 6 meses vs despachos de 12 meses</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><script src="../lib/three.min.js"></script><script src="mango3d.js"></script><script>
+// Izquierda: oleada intensa de jabas de mango fresco (campaña Nov–Abr).
+// Centro: almacén pulmón de MangoSol. Derecha: cajas de 10 kg saliendo a ritmo constante todo el año.
+const E = M3.escena({ cam: [0, 3.8, 9.6], mira: [0, .55, 0], fov: 29 });
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(36, 20), new THREE.ShadowMaterial({ opacity: .24 }));
+suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; E.s.add(suelo);
+
+const inox = new THREE.MeshStandardMaterial({ color: 0xaeb6bd, metalness: .6, roughness: .32 });
+const banda = new THREE.MeshStandardMaterial({ color: 0x2f2d2a, roughness: .75 });
+const mk = (w, h, d, m, x, y, z) => {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; E.s.add(o); return o;
+};
+
+// Dos pistas: entrada rápida de jabas a la izquierda y salida pareja de cajas a la derecha
+mk(4.6, .1, 1.05, banda, -3.1, .22, 0);
+mk(4.6, .16, .07, inox, -3.1, .26, .55); mk(4.6, .16, .07, inox, -3.1, .26, -.55);
+mk(4.6, .1, .92, banda, 3.1, .22, 0);
+mk(4.6, .16, .07, inox, 3.1, .26, .48); mk(4.6, .16, .07, inox, 3.1, .26, -.48);
+
+// Módulo central: cámara y almacén climatizado de planta (amortiguador estacional)
+const matNave = new THREE.MeshStandardMaterial({ color: 0xf2ece0, roughness: .5 });
+const matTecho = new THREE.MeshStandardMaterial({ color: 0x25855a, roughness: .48 });
+mk(1.75, 1.55, 1.68, matNave, 0, .78, 0);
+mk(1.88, .12, 1.8, matTecho, 0, 1.6, 0);
+mk(.42, .42, .05, new THREE.MeshBasicMaterial({ color: 0xffa345 }), 0, 1.05, .85);
+
+// Pallets de respaldo junto al almacén
+const pal = M3.pallet(2, true); pal.scale.setScalar(.58); pal.position.set(.15, 0, -1.35); E.s.add(pal);
+
+// Jabas entrantes en ráfaga (representan los 6 meses de compra intensa de fruta)
+const jabas = Array.from({ length: 5 }, (_, i) => {
+  const g = new THREE.Group();
+  const jb1 = M3.jaba(i % 2 ? 0x1f5fa8 : 0x2e7d41, true); jb1.scale.setScalar(.72); g.add(jb1);
+  if (i % 2 === 0) {
+    const jb2 = M3.jaba(0x2e7d41, true); jb2.scale.setScalar(.72); jb2.position.y = .35; g.add(jb2);
+  }
+  E.s.add(g);
+  return { g, i };
+});
+
+// Cajas de exportación saliendo a paso constante los 12 meses
+const cajas = Array.from({ length: 4 }, (_, i) => {
+  const c = M3.caja10kg(); c.scale.setScalar(.86); E.s.add(c);
+  return { c, fase: i / 4 };
+});
+
+M3.animar(E, t => {
+  // Ciclo de 8 s: primera mitad ráfaga intensa de jabas (campaña), segunda mitad pausa de cosecha
+  const ciclo = (t % 8) / 8;
+  jabas.forEach(J => {
+    const u = (t * .36 + J.i * .19) % 1.4;
+    const enCampana = ciclo < .62;
+    const vis = u < 1 && (enCampana || u > .35);
+    J.g.visible = vis;
+    if (vis) {
+      J.g.position.set(-5.3 + u * 4.45, .28, (J.i % 2 - .5) * .12);
+      J.g.rotation.y = Math.sin(t * 2 + J.i) * .04;
+    }
+  });
+
+  // Despacho constante todo el año sin interrupción
+  cajas.forEach(C => {
+    const u = (t * .22 + C.fase) % 1;
+    C.c.position.set(.95 + u * 4.35, .28, 0);
+  });
+
+  E.c.position.x = Math.sin(t * .18) * .55;
+  E.c.lookAt(0, .55, 0);
+});
+</script></body></html>

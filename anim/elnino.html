@@ -1,0 +1,66 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mitigación de El Niño: compra en tres valles y cámara fría pulmón</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><script src="../lib/three.min.js"></script><script src="mango3d.js"></script><script>
+// Tres valles productores a la izquierda: cuando El Niño nubla uno, los otros dos abastecen la cámara fría pulmón de MangoSol.
+const E = M3.escena({ cam: [0, 3.7, 9.5], mira: [.15, .75, 0], fov: 26 });
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(28, 14), new THREE.ShadowMaterial({ opacity: .23 }));
+suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; E.s.add(suelo);
+
+const mat = (c, r = .65, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+const mk = (w, h, d, mt, x, y, z, p = E.s) => {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt);
+  o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o;
+};
+
+// Tres valles productores (Tambogrande, San Lorenzo, Chira)
+const posV = [[-3.15, -.35], [-1.55, .42], [-.15, -.32]];
+const arboles = posV.map(([vx, vz], i) => {
+  const pr = new THREE.Mesh(new THREE.CylinderGeometry(.75, .88, .12, 20), mat(0x558b3d, .85));
+  pr.position.set(vx, .06, vz); E.s.add(pr);
+  const a = M3.arbolMango(.76); a.position.set(vx, .12, vz); a.rotation.y = i * 1.8; E.s.add(a);
+  return a;
+});
+
+// Nube de lluvia El Niño desplazándose sobre el primer valle con gotas animadas
+const nube = new THREE.Group(); nube.position.set(-3.15, 2.05, -.35); E.s.add(nube);
+const mNube = mat(0x7c8790, .85);
+[[0, 0, 0, .38], [-.3, -.06, .05, .28], [.32, -.05, -.04, .3], [.08, .14, .08, .26]].forEach(([nx, ny, nz, nr]) => {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(nr, 16, 12), mNube);
+  s.position.set(nx, ny, nz); s.castShadow = true; nube.add(s);
+});
+const gotas = Array.from({ length: 12 }, (_, i) => {
+  const g = mk(.025, .16, .025, mat(0x5ea9d6, .3), ((i % 4) - 1.5) * .18, -.3, (Math.floor(i / 4) - 1) * .14, nube);
+  return { g, f: (i * .23) % 1 };
+});
+
+// Derecha: Cámara fría pulmón de MangoSol (12–14 °C) manteniendo salida constante de fruta
+const camara = new THREE.Group(); camara.position.set(2.45, 0, 0); E.s.add(camara);
+mk(2.1, 1.48, 1.65, mat(0xe4eff4, .38, .15), 0, .74, 0, camara);
+mk(2.22, .12, 1.76, mat(0x2b6e8c, .42, .25), 0, 1.52, 0, camara);
+mk(.85, 1.05, .06, new THREE.MeshPhysicalMaterial({ color: 0x9ad8eb, roughness: .15, transparent: true, opacity: .48 }), -1.04, .58, 0, camara);
+const luzFria = new THREE.PointLight(0x7ad4ff, 1.2, 4, 2); luzFria.position.set(0, .9, 0); camara.add(luzFria);
+
+// Jabas viajando desde los dos valles soleados hacia la cámara fría y cajas saliendo a la derecha
+const jabas = [0, 1, 2].map(i => {
+  const j = M3.jaba(i % 2 ? 0x1f5fa8 : 0x2e7d41, true); j.scale.setScalar(.54); E.s.add(j);
+  return { j, i };
+});
+const pSalida = M3.pallet(2, true); pSalida.scale.setScalar(.55); pSalida.position.set(3.95, 0, .15); E.s.add(pSalida);
+
+M3.animar(E, t => {
+  nube.position.x = -3.15 + Math.sin(t * .6) * .25;
+  nube.position.y = 2.05 + Math.sin(t * 1.4) * .05;
+  gotas.forEach(G => {
+    const u = (t * 1.8 + G.f) % 1;
+    G.g.position.y = -.22 - u * 1.25;
+  });
+
+  jabas.forEach(({ j, i }) => {
+    const origen = i % 2 === 0 ? [-1.55, .42] : [-.15, -.32];
+    const u = (t * .34 + i / 3) % 1;
+    j.position.set(origen[0] + (1.42 - origen[0]) * u, .06 + Math.sin(u * Math.PI) * .08, origen[1] * (1 - u));
+  });
+  arboles[1].rotation.z = Math.sin(t * 1.4) * .025;
+  arboles[2].rotation.z = Math.sin(t * 1.4 + 1) * .025;
+});
+</script></body></html>
