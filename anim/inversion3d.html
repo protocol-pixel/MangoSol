@@ -1,0 +1,29 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Inversión total en 3D</title>
+<link rel="stylesheet" href="../lib/fonts.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><script src="../lib/three.min.js"></script><script src="tres.js"></script><script>
+// Torre de la inversión: cada bloque es un rubro y su altura es proporcional al monto.
+T3.datos().then(D => {
+  const E = T3.escena({ cam: [4.5, 5.5, 17], mira: [3.4, 3.2, 0] }), I = D.inversion, H = 6.2;
+  const partes = [['Activos tangibles', I.tangible, T3.COL.cre], ['Activos intangibles', I.intangible, T3.COL.gri], ['Capital de trabajo', I.kt, T3.COL.nar]];
+  let base = 0; const bloques = [];
+  partes.forEach(([n, v, c], k) => {
+    const h = v / I.total * H, m = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1, 2.6), T3.mat(c));
+    m.position.y = base; E.s.add(m);
+    const et = T3.etiqueta(`${n}: ${T3.fmt(v / 1000)} mil (${(v / I.total * 100).toFixed(0)} %)`, { alto: .62, color: k === 2 ? '#F0A030' : '#F3EDE2' });
+    T3.alinear(et, 1.9, 'izq'); et.position.y = base + h / 2; et.material.opacity = 0; E.s.add(et);
+    bloques.push({ m, h, base, et, k }); base += h;
+  });
+  const tot = T3.etiqueta(`US$ ${T3.fmt(I.total / 1000)} mil`, { alto: .95, peso: 800, fuente: 'Bricolage Grotesque' });
+  tot.position.set(0, H + .7, 0); tot.material.opacity = 0; E.s.add(tot);
+  const piso = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, .06, 48), T3.mat(T3.COL.panel)); piso.position.y = -.05; E.s.add(piso);
+  T3.animar(E, t => {
+    bloques.forEach(b => {
+      const p = T3.ease((t - .2 - b.k * .45) / .6);
+      b.m.scale.y = Math.max(p * b.h, .001); b.m.position.y = b.base + p * b.h / 2;
+      b.et.material.opacity = T3.ease((t - .55 - b.k * .45) / .4);
+    });
+    tot.material.opacity = T3.ease((t - 1.7) / .5);
+  });
+});
+</script></body></html>

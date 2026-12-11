@@ -1,0 +1,32 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Flujos de caja en 3D</title>
+<link rel="stylesheet" href="../lib/fonts.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><script src="../lib/three.min.js"></script><script src="tres.js"></script><script>
+// Flujo económico (adelante) y financiero (atrás) por año; el año 5 incluye el valor residual.
+T3.datos().then(D => {
+  const E = T3.escena({ cam: [4.5, 7.5, 19], mira: [.3, .6, 0], fov: 33 }), esc = 1 / 330000, paso = 1.75;
+  const filas = [['Económico', D.fce, T3.COL.nar, 1.0], ['Financiero', D.fcf, T3.COL.cre, -1.0]];
+  const piso = new THREE.Mesh(new THREE.BoxGeometry(12, .02, 3.8), T3.mat(T3.COL.lin, { transparent: true, opacity: .7 })); E.s.add(piso);
+  const barras = [];
+  filas.forEach(([n, vals, c, z], f) => {
+    vals.forEach((v, i) => {
+      const h = Math.abs(v) * esc, m = new THREE.Mesh(new THREE.BoxGeometry(.8, 1, .8), T3.mat(v < 0 ? T3.COL.narOsc : c));
+      m.position.set((i - 2.5) * paso, 0, z); E.s.add(m);
+      let et = null;
+      if (f === 0) { et = T3.etiqueta(T3.fmt(v / 1000), { alto: .46, color: '#F3EDE2', fuente: 'IBM Plex Mono', peso: 500 });
+        et.position.set(m.position.x, v < 0 ? -h - .4 : h + .45, z + .3); et.material.opacity = 0; E.s.add(et); }
+      barras.push({ m, h, v, i, f, et });
+    });
+    const tag = T3.etiqueta(n, { alto: .5, color: f ? '#F3EDE2' : '#F0A030' }); T3.alinear(tag, -5.1, 'der'); tag.position.y = .35; tag.position.z = z; E.s.add(tag);
+  });
+  D.anios.forEach((a, i) => { const e = T3.etiqueta(a, { alto: .42, color: '#AEB9B0', fuente: 'IBM Plex Mono', peso: 500 }); e.position.set((i - 2.5) * paso, -.35, 2.3); E.s.add(e); });
+  const nota = T3.etiqueta('miles de US$', { alto: .3, color: '#8C978F', peso: 400 }); nota.position.set(4.2, 3.9, 0); E.s.add(nota);
+  T3.animar(E, t => {
+    barras.forEach(b => {
+      const p = T3.ease((t - .2 - b.i * .22 - b.f * .12) / .45);
+      b.m.scale.y = Math.max(p * b.h, .001); b.m.position.y = (b.v < 0 ? -1 : 1) * p * b.h / 2;
+      if (b.et) b.et.material.opacity = T3.ease((t - .5 - b.i * .22) / .3);
+    });
+  }, { balanceo: .25 });
+});
+</script></body></html>

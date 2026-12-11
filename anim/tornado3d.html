@@ -1,0 +1,32 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tornado de sensibilidad en 3D</title>
+<link rel="stylesheet" href="../lib/fonts.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><script src="../lib/three.min.js"></script><script src="tres.js"></script><script>
+// Cada barra muestra el VANE cuando la variable baja 10 % (oscuro) o sube 10 % (claro); el eje es el VANE base.
+T3.datos().then(D => {
+  const E = T3.escena({ cam: [1.0, 3.4, 19.5], mira: [-1.0, -.2, 0], fov: 32 }), esc = 1 / 85000;
+  const filas = D.tornado.slice().sort((a, b) => Math.abs(b.hi - b.lo) - Math.abs(a.hi - a.lo));
+  const eje = new THREE.Mesh(new THREE.BoxGeometry(.04, 5.4, 1.4), T3.mat(T3.COL.cre)); E.s.add(eje);
+  const base = T3.etiqueta(`VANE base: US$ ${T3.fmt(D.vane / 1000)} mil`, { alto: .55, color: '#F3EDE2' }); base.position.set(0, 3.2, 0); E.s.add(base);
+  const barras = [];
+  filas.forEach((f, i) => {
+    const y = 2 - i * 1.05;
+    [['lo', T3.COL.narOsc], ['hi', T3.COL.nar]].forEach(([k, c]) => {
+      const d = (f[k] - D.vane) * esc, m = new THREE.Mesh(new THREE.BoxGeometry(1, .62, .9), T3.mat(c));
+      m.position.y = y; E.s.add(m);
+      const et = T3.etiqueta(T3.fmt(f[k] / 1000), { alto: .44, color: '#F3EDE2', fuente: 'IBM Plex Mono', peso: 500 });
+      et.position.set(d + Math.sign(d) * .75, y, .5); et.material.opacity = 0; E.s.add(et);
+      barras.push({ m, d, i, et });
+    });
+    const n = T3.etiqueta(f.n, { alto: .56, color: '#E9E4D8' }); T3.alinear(n, -5.3, 'der'); n.position.y = y; E.s.add(n);
+  });
+  const ley = T3.etiqueta('−10 % (oscuro) · +10 % (claro) · miles de US$', { alto: .3, color: '#8C978F', peso: 400 }); ley.position.set(1, -3.3, 0); E.s.add(ley);
+  T3.animar(E, t => {
+    barras.forEach(b => {
+      const p = T3.ease((t - .2 - b.i * .15) / .5), w = Math.max(Math.abs(b.d) * p, .001);
+      b.m.scale.x = w; b.m.position.x = Math.sign(b.d) * w / 2;
+      b.et.material.opacity = T3.ease((t - .6 - b.i * .15) / .3);
+    });
+  }, { balanceo: .2 });
+});
+</script></body></html>

@@ -1,0 +1,161 @@
+{
+ "inversion": {
+  "tangible": 684318.6,
+  "intangible": 41000,
+  "kt": 260030.0446253117,
+  "total": 985348.6446253117
+ },
+ "meses": [
+  "Nov",
+  "Dic",
+  "Ene",
+  "Feb",
+  "Mar",
+  "Abr",
+  "May",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Sep",
+  "Oct"
+ ],
+ "caja": [
+  -98418.34077088528,
+  -196836.68154177055,
+  -212635.02231265584,
+  -228433.36308354113,
+  -244231.70385442642,
+  -260030.0446253117,
+  -195491.58165596714,
+  -130953.11868662256,
+  -66414.65571727799,
+  -1876.1927479334117,
+  62662.27022141116,
+  127200.73319075574
+ ],
+ "kt": 260030.0446253117,
+ "anios": [
+  "Año 0",
+  "2027",
+  "2028",
+  "2029",
+  "2030",
+  "2031"
+ ],
+ "fce": [
+  -985348.6446253117,
+  222040.05309948273,
+  229481.16943936227,
+  253012.85543715308,
+  278703.7425948116,
+  1089859.8232291574
+ ],
+ "fcf": [
+  -550157.4846253118,
+  118412.19938220643,
+  123585.7493351225,
+  144600.4366433838,
+  167497.45525566454,
+  975552.3418046411
+ ],
+ "tornado": [
+  {
+   "n": "Precio FOB",
+   "lo": 113906.40009444347,
+   "hi": 717856.5504171792
+  },
+  {
+   "n": "Volumen vendido",
+   "lo": 268758.1777925987,
+   "hi": 549837.0998470734
+  },
+  {
+   "n": "Costo del mango fresco",
+   "lo": 529596.9942766557,
+   "hi": 302165.95623496594
+  },
+  {
+   "n": "Relación fresco : seco",
+   "lo": 553211.6397111575,
+   "hi": 278551.31080046424
+  },
+  {
+   "n": "Tipo de cambio",
+   "lo": 195475.11392142426,
+   "hi": 596213.9527112184
+  }
+ ],
+ "vane": 415881.4752558109,
+ "riesgos": [
+  {
+   "c": "R1",
+   "n": "Fenómeno El Niño reduce la floración y el abastecimiento de mango",
+   "t": "Técnico / climático",
+   "p": 3,
+   "i": 5
+  },
+  {
+   "c": "R2",
+   "n": "Caída del precio FOB internacional",
+   "t": "Económico",
+   "p": 3,
+   "i": 4
+  },
+  {
+   "c": "R3",
+   "n": "Alza del precio del mango fresco en campañas cortas",
+   "t": "Económico",
+   "p": 3,
+   "i": 3
+  },
+  {
+   "c": "R4",
+   "n": "Bajo rendimiento fresco : seco por fruta fuera de estándar",
+   "t": "Técnico",
+   "p": 2,
+   "i": 4
+  },
+  {
+   "c": "R5",
+   "n": "Rechazo sanitario en destino (FSMA, residuos, metales)",
+   "t": "Técnico / legal",
+   "p": 2,
+   "i": 5
+  },
+  {
+   "c": "R6",
+   "n": "Apreciación del sol (baja del tipo de cambio)",
+   "t": "Financiero",
+   "p": 3,
+   "i": 3
+  },
+  {
+   "c": "R7",
+   "n": "Falta de liquidez en campaña (capital de trabajo de 260 mil US$)",
+   "t": "Financiero",
+   "p": 3,
+   "i": 4
+  },
+  {
+   "c": "R8",
+   "n": "Ingreso de nuevos competidores y presión de importadores",
+   "t": "Comercial",
+   "p": 3,
+   "i": 3
+  },
+  {
+   "c": "R9",
+   "n": "Conflicto con la comunidad por residuos u olores",
+   "t": "Social / ambiental",
+   "p": 2,
+   "i": 3
+  },
+  {
+   "c": "R10",
+   "n": "Rotación del personal de campaña",
+   "t": "Social",
+   "p": 3,
+   "i": 2
+  }
+ ]
+}

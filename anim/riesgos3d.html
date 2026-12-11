@@ -1,0 +1,34 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Matriz de riesgos en 3D</title>
+<link rel="stylesheet" href="../lib/fonts.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><script src="../lib/three.min.js"></script><script src="tres.js"></script><script>
+// Matriz probabilidad × impacto: la altura de cada columna es el nivel de riesgo (P × I).
+T3.datos().then(D => {
+  const E = T3.escena({ cam: [6.5, 12.5, 12.5], mira: [0, .2, 0], fov: 33 });
+  const lado = 1.25, off = 3 * lado;
+  for (let p = 1; p <= 5; p++) for (let i = 1; i <= 5; i++) {
+    const n = p * i, c = n >= 13 ? T3.COL.narOsc : n >= 7 ? 0x6b5a3a : T3.COL.lin;
+    const t = new THREE.Mesh(new THREE.BoxGeometry(lado * .94, .06, lado * .94), T3.mat(c)); t.position.set(p * lado - off, 0, off - i * lado); E.s.add(t);
+  }
+  const celdas = {};
+  D.riesgos.forEach(r => (celdas[r.p + ',' + r.i] = celdas[r.p + ',' + r.i] || []).push(r));
+  const cols = [];
+  Object.entries(celdas).forEach(([k, rs], j) => {
+    const [p, i] = k.split(',').map(Number), h = p * i * .17;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(lado * .55, 1, lado * .55), T3.mat(p * i >= 13 ? T3.COL.nar : T3.COL.cre));
+    m.position.set(p * lado - off, 0, off - i * lado); E.s.add(m);
+    const et = T3.etiqueta(rs.map(r => r.c).join(' · '), { alto: .5, peso: 700, color: '#F3EDE2', fondo: 'rgba(19,32,26,.75)' });
+    et.position.set(m.position.x, h + .45, m.position.z); et.material.opacity = 0; E.s.add(et);
+    cols.push({ m, h, j, et });
+  });
+  const ax1 = T3.etiqueta('Probabilidad →', { alto: .5, color: '#AEB9B0' }); ax1.position.set(0, -.1, off + .2); E.s.add(ax1);
+  const ax2 = T3.etiqueta('Impacto →', { alto: .5, color: '#AEB9B0' }); ax2.position.set(-off - .5, -.1, 0); E.s.add(ax2);
+  T3.animar(E, t => {
+    cols.forEach(c => {
+      const p = T3.ease((t - .3 - c.j * .12) / .5);
+      c.m.scale.y = Math.max(p * c.h, .001); c.m.position.y = p * c.h / 2;
+      c.et.material.opacity = T3.ease((t - .7 - c.j * .12) / .3);
+    });
+  }, { balanceo: .3 });
+});
+</script></body></html>
