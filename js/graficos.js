@@ -353,12 +353,12 @@
       ['deuda neta', T.KD_neto, C.neutro2, -1],
       ['WACC', T.WACC, C.tinta, 1],
       ['Ke', T.KE, C.tinta, -1],
-      ['TIRE', T.TIRE, C.hoja, 1],
-      ['TIRF', T.TIRF, C.mango, -1]
+      ['TIR(E)', T.TIRE, C.hoja, 1],
+      ['TIR(F)', T.TIRF, C.mango, -1]
     ];
     marcas.forEach(([n, v, col, lado], i) => {
       const g = el('g', { class: 'aparece', style: `--o:${i + 1}` }, s);
-      const dest = n === 'TIRE' || n === 'TIRF';
+      const dest = n === 'TIR(E)' || n === 'TIR(F)';
       if (dest) el('circle', { cx: X(v), cy: y, r: 18, fill: col, 'fill-opacity': .16 }, g);
       titulo(el('circle', { cx: X(v), cy: y, r: dest ? 11.5 : 10, fill: col, stroke: C.papel, 'stroke-width': 3 }, g), `${n}: ${pct(v)}`);
       const y1 = y + lado * 15, y2 = y + lado * 48;
@@ -404,7 +404,7 @@
     [7, 8, 9, 10].forEach(p => tx(s, X(p), yB + 34, 'US$ ' + p, {
       'text-anchor': 'middle', 'font-size': 19, 'font-family': MONO, fill: C.tinta2
     }));
-    tx(s, x0, 16, 'VANE, miles de US$', { 'font-size': 18, 'font-family': MONO, fill: C.tinta3 });
+    tx(s, x0, 16, 'VAN(E), miles de US$', { 'font-size': 18, 'font-family': MONO, fill: C.tinta3 });
 
     el('rect', { x: X(pmin), y: Y(0), width: X(D.p_eq) - X(pmin), height: yB - Y(0), fill: C.mango, opacity: .11 }, s);
     const posPts = D.precio_van.filter(([p]) => p >= D.p_eq);
@@ -414,7 +414,7 @@
     linea(s, 'M' + D.precio_van.map(([p, v]) => `${X(p)},${Y(v)}`).join(' L'), C.tinta, 3.2, 0);
 
     const hitos = [
-      [D.p_eq, `US$ ${D.p_eq.toFixed(2)}: VANE = 0`, C.mango, 16, 36, 'start'],
+      [D.p_eq, `US$ ${D.p_eq.toFixed(2)}: VAN(E) = 0`, C.mango, 16, 36, 'start'],
       [8.5, 'precio base US$ 8.50', C.tinta, -16, -16, 'end'],
       [9.76, 'SUNAT 2024: US$ 9.76', C.hoja, -16, -14, 'end']
     ];
@@ -449,14 +449,14 @@
       });
       [[lo, C.neutro, f.lo, '−10 %'], [hi, i === 0 ? C.mango : C.neutro2, f.hi, '+10 %']].forEach(([d, col, val, tag]) => {
         const bx = d < 0 ? cx + d : cx;
-        barra(s, bx, y, Math.abs(d), 28, col, i, `${f.n} (${tag}): VANE US$ ${mil(val)} mil`, true);
+        barra(s, bx, y, Math.abs(d), 28, col, i, `${f.n} (${tag}): VAN(E) US$ ${mil(val)} mil`, true);
         tx(s, d < 0 ? bx - 8 : bx + Math.abs(d) + 8, y + 20, mil(val), {
           'text-anchor': d < 0 ? 'end' : 'start', 'font-size': 16, 'font-family': MONO,
           fill: i === 0 && d > 0 ? C.mango : C.tinta3, class: 'aparece', style: `--o:${i + 2}`
         });
       });
     });
-    tx(s, cx, yTop + filas.length * rowH + 34, 'cambio del VANE si la variable sube o baja 10 %', {
+    tx(s, cx, yTop + filas.length * rowH + 34, 'cambio del VAN(E) si la variable sube o baja 10 %', {
       'text-anchor': 'middle', 'font-size': 18, fill: C.tinta2
     });
   };
