@@ -48,7 +48,8 @@ mk(3.6, .24, .07, mAzul, 0, 1.44, .74, gCont);
 mk(3.6, .2, .07, mAzul, 0, .14, .74, gCont);
 for (let gx = -1.55; gx <= 1.55; gx += .26) mk(.04, 1.5, .06, mAzul, gx, .8, -.78, gCont);
 // Franja MangoSol en el contenedor
-mk(1.5, .22, .02, mat(0xc8650a, .45), .2, 1.44, .78, gCont);
+const lc = M3.logo(1.1, 'azul'); lc.position.set(.2, 1.4, .778); gCont.add(lc);
+const lcAtras = M3.logo(2.4, 'azul'); lcAtras.position.set(0, .8, -.816); lcAtras.rotation.y = Math.PI; gCont.add(lcAtras);
 
 const pDentro1 = M3.pallet(2, true); pDentro1.scale.setScalar(.62); pDentro1.position.set(.95, .08, 0); gCont.add(pDentro1);
 const pDentro2 = M3.pallet(2, true); pDentro2.scale.setScalar(.62); pDentro2.position.set(-.05, .08, 0); gCont.add(pDentro2);

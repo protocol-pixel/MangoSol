@@ -94,7 +94,7 @@ function cajaAbierta() {
   p(.9, .04, .7, 0, -.28, 0);
   p(.9, .56, .04, 0, 0, .33); p(.9, .56, .04, 0, 0, -.33);
   p(.04, .56, .7, .43, 0, 0); p(.04, .56, .7, -.43, 0, 0);
-  p(.54, .12, .016, 0, .02, .356, cinta);
+  const l = M3.logo(.78); l.position.set(0, .02, .353); gr.add(l);   // etiqueta MangoSol en la cara frontal
   return gr;
 }
 let abierta = cajaAbierta(); abierta.position.set(7.78, -.66, 0); E.s.add(abierta);

@@ -34,7 +34,7 @@ const jbV2 = M3.jaba(0x1f5fa8, true); jbV2.scale.setScalar(.55); jbV2.position.s
 const planta = new THREE.Group(); planta.position.set(0, 0, -.55); E.s.add(planta);
 mk(4.8, 1.45, 2.2, mat(0xf4efe4, .52), 0, .72, 0, planta);
 mk(5.0, .12, 2.36, mat(0x25855a, .48), 0, 1.48, 0, planta);
-mk(1.8, .32, .06, mat(0xc8650a, .45), -.6, 1.12, 1.12, planta); // letrero fachada MangoSol
+const letrero = M3.logo(1.7); letrero.position.set(-.6, 1.12, 1.104); planta.add(letrero); // letrero fachada MangoSol
 // Ventana térmica del túnel de secado
 mk(1.35, .45, .06, new THREE.MeshBasicMaterial({ color: 0xffa644 }), 1.15, .68, 1.12, planta);
 // Colector solar en el techo
@@ -58,6 +58,7 @@ mk(.48, .5, .68, mat(0xe5dfd3, .42), .68, .39, 0, camMango);
   const r = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .1, 14), mat(0x222222, .85));
   r.rotation.x = Math.PI / 2; r.position.set(wx, .14, wz); camMango.add(r);
 }));
+M3.logoDosCaras(camMango, 1.08, -.2, .47, .72);
 
 // Vehículo 2: camión con contenedor azul de 20 pies viajando de la planta en Sullana a Paita
 const camCont = new THREE.Group(); E.s.add(camCont);
@@ -67,6 +68,7 @@ mk(.5, .52, .7, mat(0xf4efe6, .38), .82, .4, 0, camCont);
   const r = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .1, 14), mat(0x222222, .85));
   r.rotation.x = Math.PI / 2; r.position.set(wx, .14, wz); camCont.add(r);
 }));
+M3.logoDosCaras(camCont, 1.4, -.25, .48, .74, 'azul');
 
 const vap = Array.from({ length: 5 }, (_, i) => {
   const m = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), new THREE.MeshStandardMaterial({ color: 0xf9f5ec, transparent: true, opacity: .4 }));

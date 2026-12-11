@@ -147,18 +147,40 @@
     return gr;
   }
 
-  // Caja de exportación MangoSol de 10 kg (cartón kraft con franja naranja y cinta)
+  // Logo MangoSol como etiqueta plana (mira hacia +z). 'claro' para cajas, camiones y fachada; 'azul' para contenedores.
+  // Una sola textura por variante: todas las cajas comparten el mismo material, así no se carga la imagen cien veces.
+  const _tl = new THREE.TextureLoader(), _matLogo = {};
+  function matLogo(variante = 'claro') {
+    if (!_matLogo[variante]) {
+      const t = _tl.load('tex/logo_' + variante + '.jpg');
+      t.anisotropy = 8;
+      _matLogo[variante] = new THREE.MeshStandardMaterial({ map: t, roughness: .6 });
+    }
+    return _matLogo[variante];
+  }
+  function logo(ancho, variante = 'claro') {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(ancho, ancho * 300 / 1024), matLogo(variante));
+    m.receiveShadow = true;
+    return m;
+  }
+  // Pone el logo en las dos caras laterales (±z) de un volumen de profundidad d, centrado en (x, y)
+  function logoDosCaras(padre, ancho, x, y, d, variante = 'claro') {
+    [1, -1].forEach(lado => {
+      const l = logo(ancho, variante);
+      l.position.set(x, y, lado * (d / 2 + .004));
+      if (lado < 0) l.rotation.y = Math.PI;
+      padre.add(l);
+    });
+  }
+
+  // Caja de exportación MangoSol de 10 kg (cartón kraft con la etiqueta del logo y cinta)
   const _kraft = new THREE.MeshStandardMaterial({ color: 0xc2925a, roughness: .82 });
   const _cinta = new THREE.MeshStandardMaterial({ color: 0xc8650a, roughness: .52 });
-  const _hojaM = new THREE.MeshStandardMaterial({ color: 0x25855a, roughness: .55 });
   function caja10kg() {
     const gr = new THREE.Group();
     const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(.58, .36, .42), _kraft);
     cuerpo.position.y = .18; cuerpo.castShadow = cuerpo.receiveShadow = true; gr.add(cuerpo);
-    const banda = new THREE.Mesh(new THREE.BoxGeometry(.59, .09, .43), _cinta);
-    banda.position.y = .19; gr.add(banda);
-    const punto = new THREE.Mesh(new THREE.BoxGeometry(.09, .092, .434), _hojaM);
-    punto.position.set(-.18, .19, 0); gr.add(punto);
+    logoDosCaras(gr, .5, 0, .19, .42);
     const sello = new THREE.Mesh(new THREE.BoxGeometry(.585, .012, .08), _cinta);
     sello.position.y = .362; gr.add(sello);
     return gr;
@@ -231,5 +253,5 @@
     })(t0);
   }
 
-  window.M3 = { escena, mango, geoLamina, matSeca, matFresca, jaba, caja10kg, pallet, arbolMango, ease, rebote, animar, RM };
+  window.M3 = { escena, logo, logoDosCaras, mango, geoLamina, matSeca, matFresca, jaba, caja10kg, pallet, arbolMango, ease, rebote, animar, RM };
 })();
