@@ -1,7 +1,8 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mangos Kent, jabas de cosecha y láminas deshidratadas</title>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style></head>
 <body><script src="../lib/three.min.js"></script><script src="mango3d.js"></script><script>
-// Portada y cierre: jabas cosecheras de Piura, mangos Kent con hoja que caen y tres que se transforman en espirales de láminas ámbar.
+// Portada y cierre: jabas cosecheras de Piura y mangos Kent que caen; tres se abren en láminas que se secan en el aire
+// y luego entran en cascada a la bolsa doypack premium de MangoSol, la que recibe el cliente final. Al llenarse, se sella.
 const E = M3.escena({ cam: [0, 2.75, 11.4], mira: [.15, 1.0, 0], fov: 30 });
 const suelo = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), new THREE.ShadowMaterial({ opacity: .34 }));
 suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; E.s.add(suelo);
@@ -24,9 +25,80 @@ cajaExp.rotation.y = -.46;
 cajaExp.position.set(2.85, 8, .95);
 E.s.add(cajaExp);
 
+// ---------- Bolsa doypack premium (bolsa de pie con fuelle en la base) ----------
+// Se parte de una caja con muchas subdivisiones y se deforma: fondo ancho (fuelle), frente abombado como almohada
+// y la boca superior que se estrecha hasta quedar sellada. El diseño va en una textura de canvas sobre la cara frontal.
+const BW = 1.7, BH = 2.55, BX = .3, BZ = .35;
+const cvB = document.createElement('canvas'); cvB.width = 640; cvB.height = 960;
+const gB = cvB.getContext('2d'), texB = new THREE.CanvasTexture(cvB); texB.anisotropy = 8;
+const DORADO = '#C9A25A', CREMA = '#F4EEE3', VERDE = '#14261C';
+let llenado = 0;                        // láminas que ya entraron (0..TOTAL)
+function logoSol(ctx, cx, cy, r, fondo) {
+  // círculo naranja con franjas diagonales, como el logo de la simulación
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = '#EFA032'; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+  ctx.strokeStyle = fondo; ctx.lineWidth = r * .05;
+  for (let k = -6; k <= 6; k++) { const o = k * r * .2; ctx.beginPath(); ctx.moveTo(cx - r * 1.2, cy + o - r * .3); ctx.lineTo(cx + r * 1.2, cy + o + r * .3); ctx.stroke(); }
+  ctx.restore();
+}
+function dibujarBolsa(total) {
+  const W = 640, H = 960, g = gB;
+  const fondo = g.createLinearGradient(0, 0, 0, H); fondo.addColorStop(0, '#1B3326'); fondo.addColorStop(1, '#0F1D15');
+  g.fillStyle = fondo; g.fillRect(0, 0, W, H);
+  // banda de sellado superior con muesca de apertura
+  g.fillStyle = '#0B1610'; g.fillRect(0, 0, W, 70);
+  g.strokeStyle = 'rgba(244,238,227,.18)'; g.lineWidth = 2;
+  for (let x = 0; x < W; x += 14) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x + 7, 52); g.stroke(); }
+  g.strokeStyle = DORADO; g.lineWidth = 3; g.strokeRect(30, 96, W - 60, H - 126);       // filete dorado
+  logoSol(g, W / 2, 200, 78, '#1A3125');
+  g.textAlign = 'center'; g.fillStyle = CREMA;
+  g.font = 'bold 116px Georgia, "Times New Roman", serif'; g.fillText('MangoSol', W / 2, 385);
+  g.fillStyle = DORADO; g.font = 'italic 40px Georgia, serif'; g.fillText('Mango Kent deshidratado', W / 2, 440);
+  // ventana transparente: deja ver las láminas que ya entraron
+  const vx = W / 2, vy = 625, rx = 210, ry = 135;
+  g.save(); g.beginPath(); g.ellipse(vx, vy, rx, ry, 0, 0, Math.PI * 2); g.clip();
+  g.fillStyle = '#2A2118'; g.fillRect(vx - rx, vy - ry, 2 * rx, 2 * ry);
+  const nivel = total ? llenado / total : 0, techo = vy + ry - nivel * 2 * ry;
+  let sem = 7; const rnd = () => (sem = (sem * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 90; i++) {
+    const px = vx - rx + rnd() * 2 * rx, py = vy + ry - rnd() * 2 * ry;
+    if (py < techo) continue;
+    g.fillStyle = ['#D9761A', '#C8650A', '#E08A2A', '#B85A12'][i % 4];
+    g.beginPath(); g.ellipse(px, py, 34 + rnd() * 18, 12 + rnd() * 6, rnd() * 3, 0, Math.PI * 2); g.fill();
+  }
+  const brillo = g.createLinearGradient(vx - rx, vy - ry, vx + rx, vy + ry);
+  brillo.addColorStop(0, 'rgba(255,255,255,.22)'); brillo.addColorStop(.45, 'rgba(255,255,255,0)'); g.fillStyle = brillo; g.fillRect(vx - rx, vy - ry, 2 * rx, 2 * ry);
+  g.restore();
+  g.strokeStyle = DORADO; g.lineWidth = 4; g.beginPath(); g.ellipse(vx, vy, rx, ry, 0, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = CREMA; g.font = 'bold 34px Arial, sans-serif';
+  g.fillText('SIN AZÚCAR AÑADIDA', W / 2, 825);
+  g.fillStyle = DORADO; g.font = '30px Arial, sans-serif'; g.fillText('Sullana · Perú   |   100 g', W / 2, 880);
+  texB.needsUpdate = true;
+}
+const geoBolsa = new THREE.BoxGeometry(1, 1, 1, 18, 36, 6), posB = geoBolsa.attributes.position, baseB = posB.array.slice();
+function formaBolsa(abierta) {
+  for (let i = 0; i < posB.count; i++) {
+    const x = baseB[i * 3], y = baseB[i * 3 + 1], z = baseB[i * 3 + 2], u = y + .5;      // u: 0 fondo → 1 boca
+    const prof = (.12 + abierta * .2) + (.62 - .12 - abierta * .2) * Math.pow(1 - u, .55); // fuelle ancho abajo, boca angosta
+    const almohada = 1 - .45 * Math.pow(2 * x, 2);                                    // bordes laterales más delgados
+    posB.setXYZ(i, x * BW * (1 - .05 * u), u * BH, z * prof * (u > .965 ? .15 + abierta : almohada));
+  }
+  posB.needsUpdate = true; geoBolsa.computeVertexNormals();
+}
+formaBolsa(1);
+const matFrente = new THREE.MeshPhysicalMaterial({ map: texB, roughness: .62, clearcoat: .18, clearcoatRoughness: .7 });
+const matLado = new THREE.MeshPhysicalMaterial({ color: 0x14261c, roughness: .62, clearcoat: .18 });
+const matBoca = new THREE.MeshStandardMaterial({ color: 0x060a08, roughness: .9 });
+const bolsa = new THREE.Group(); bolsa.position.set(BX, 0, BZ); E.s.add(bolsa);
+const cuerpoBolsa = new THREE.Mesh(geoBolsa, [matLado, matLado, matBoca, matLado, matFrente, matLado]);
+cuerpoBolsa.castShadow = cuerpoBolsa.receiveShadow = true; bolsa.add(cuerpoBolsa);
+const sello = new THREE.Mesh(new THREE.BoxGeometry(BW * .95 + .02, .07, .05), new THREE.MeshPhysicalMaterial({ color: 0xc9a25a, roughness: .35, metalness: .6 }));
+sello.position.y = BH + .02; sello.scale.x = .001; bolsa.add(sello);              // cierre dorado que aparece al sellar
+bolsa.scale.set(1, .001, 1); bolsa.rotation.y = -.18;
+
 const POS = [
-  [-2.6, .2, .15, .5, true], [-1.25, .1, .75, .64, true], [.18, .2, -.45, .56, false],
-  [1.45, .1, .45, .62, true], [2.75, .2, -.35, .48, false], [-.55, .3, 1.85, .52, true], [1.8, .2, 1.75, .48, false]
+  [-2.6, .2, .15, .5, true], [-1.25, .1, .75, .64, true], [-.35, .2, -1.45, .5, false],
+  [1.45, .1, .45, .62, true], [2.75, .2, -.35, .48, false], [-1.75, .3, 1.75, .52, true], [1.8, .2, 1.75, .48, false]
 ];
 const mangos = POS.map(([x, y, z, e, hoja], i) => {
   const m = M3.mango(e, hoja);
@@ -37,17 +109,22 @@ const mangos = POS.map(([x, y, z, e, hoja], i) => {
 });
 
 // Tres mangos se abren en espirales de láminas que se deshidratan en el aire
-const ABREN = [1, 3, 2], laminas = [];
+const ABREN = [1, 3, 4], laminas = [];
 ABREN.forEach((idx, k) => {
   for (let j = 0; j < 9; j++) {
     const l = new THREE.Mesh(M3.geoLamina(idx * 12 + j + 1), M3.matFresca());
-    l.castShadow = true; l.visible = false; l.scale.setScalar(.44);
+    l.castShadow = true; l.visible = false; l.scale.setScalar(.36);
     E.s.add(l);
-    laminas.push({ l, idx, j, k, t0: 2.1 + k * .75 });
+    laminas.push({ l, idx, j, k, t0: 2.1 + k * .55 });
   }
 });
 
 const seca = new THREE.Color(0xc8650a), fresca = new THREE.Color(0xf6a623);
+const TOTAL = laminas.length, T_CASCADA = 4.2, PASO = .075, VUELO = .7;   // cada lámina sale 0.075 s después de la anterior
+laminas.forEach((L, n) => { L.tc = T_CASCADA + n * PASO; L.dentro = false; });
+const T_SELLO = T_CASCADA + TOTAL * PASO + VUELO + .15;
+dibujarBolsa(TOTAL);
+const bez = (a, b, c, s) => (1 - s) * (1 - s) * a + 2 * (1 - s) * s * b + s * s * c;
 M3.animar(E, t => {
   jabas.forEach(j => {
     const p = M3.rebote((t - j.t0) / 1.0);
@@ -62,26 +139,45 @@ M3.animar(E, t => {
     if (p >= .99) o.m.rotation.y = o.ry0 + Math.sin(t * .9 + i) * .06;
     const abre = ABREN.indexOf(i);
     if (abre >= 0) {
-      const q = M3.ease((t - (2.1 + abre * .75)) / .45);
+      const q = M3.ease((t - (2.1 + abre * .55)) / .45);
       o.m.scale.setScalar(o.e * (1 - q) + .0001);
     }
   });
 
   ambar.intensity = M3.ease((t - 2.0) / 1.3) * (1.45 + Math.sin(t * 1.8) * .2);
+  // La bolsa aparece desde el piso justo antes de que lleguen las láminas
+  const pb = M3.rebote((t - 1.7) / .9);
+  bolsa.scale.y = Math.max(.001, pb);
+  // Sellado: la boca se cierra y aparece el cierre dorado; luego la bolsa gira despacio para lucirse
+  const ps = M3.ease((t - T_SELLO) / .6);
+  if (ps > 0 && ps < 1.01 && !bolsa.userData.sellada) { formaBolsa(1 - ps); if (ps >= 1) bolsa.userData.sellada = true; }
+  sello.scale.x = Math.max(.001, ps);
+  bolsa.rotation.y = -.18 + M3.ease((t - T_SELLO - .4) / 1.6) * .3 + (t > T_SELLO + 2 ? Math.sin((t - T_SELLO - 2) * .5) * .1 : 0);
+
+  const bocaY = BH * .98;
   laminas.forEach(L => {
-    const base = mangos[L.idx], q = M3.ease((t - L.t0) / 1.55);
-    if (t < L.t0) return;
+    if (t < L.t0 || L.dentro) return;
+    const base = mangos[L.idx];
     L.l.visible = true;
-    const a = L.j / 9 * Math.PI * 2 + t * .28 + L.k * 1.1;
-    const r = .28 + q * 1.02;
-    const alto = base.piso + q * (1.05 + L.j * .165);
-    L.l.position.set(
-      base.x + Math.cos(a) * r * .84,
-      alto + Math.sin(t * 1.4 + L.j) * .09 * q,
-      base.z + Math.sin(a) * r * .54
-    );
-    L.l.rotation.set(.56 + Math.sin(t * .75 + L.j) * .32, a, .42 * Math.cos(t * .55 + L.j));
-    L.l.material.color.copy(fresca).lerp(seca, M3.ease((t - L.t0 - 1.05) / 1.7));
+    if (t < L.tc) {
+      // fase 1: espiral sobre el mango mientras se seca (naranja fresco → ámbar)
+      const q = M3.ease((t - L.t0) / 1.4);
+      const a = L.j / 9 * Math.PI * 2 + t * .45 + L.k * 1.1, r = .25 + q * .7;
+      L.l.position.set(base.x + Math.cos(a) * r * .84, base.piso + q * (.9 + L.j * .12) + Math.sin(t * 1.4 + L.j) * .07 * q, base.z + Math.sin(a) * r * .54);
+      L.l.rotation.set(.56 + Math.sin(t * .75 + L.j) * .32, a, .42 * Math.cos(t * .55 + L.j));
+      L.l.material.color.copy(fresca).lerp(seca, M3.ease((t - L.t0 - .6) / 1.4));
+      L.p0 = L.l.position.clone();
+    } else {
+      // fase 2: cascada en arco hasta la boca de la bolsa
+      const sV = Math.min(1, (t - L.tc) / VUELO), e = sV * sV * (3 - 2 * sV);
+      const jx = ((L.j % 3) - 1) * .3, x1 = BX + jx, y1 = bocaY - .1, z1 = BZ;
+      const yc = Math.max(L.p0.y, y1) + 1.1;
+      L.l.position.set(bez(L.p0.x, (L.p0.x + x1) / 2, x1, e), bez(L.p0.y, yc, y1, e), bez(L.p0.z, (L.p0.z + z1) / 2, z1, e));
+      L.l.rotation.set(t * 3 + L.j, t * 2, .4);
+      L.l.material.color.copy(seca);
+      L.l.scale.setScalar(.36 * (1 - .5 * Math.max(0, (e - .7) / .3)));
+      if (sV >= 1) { L.dentro = true; L.l.visible = false; llenado++; dibujarBolsa(TOTAL); }
+    }
   });
   E.c.position.x = Math.sin(t * .13) * .92;
   E.c.lookAt(.15, 1.0, 0);
