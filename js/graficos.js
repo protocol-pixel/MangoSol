@@ -52,6 +52,41 @@
 
   const G = {};
 
+  // 0) Demanda del mercado efectivo (tablas 15 y 16 del informe) frente a la oferta peruana (1,050 t)
+  G.demanda = (s) => {
+    const datos = [[2021, 3700], [2022, 3930], [2023, 4160], [2024, 4410], [2025, 4666, 1],
+      [2026, 4946, 0, 1], [2027, 5242, 0, 1], [2028, 5557, 0, 1], [2029, 5890, 0, 1], [2030, 6244, 0, 1], [2031, 6618, 0, 1]];
+    const x0 = 70, y0 = 30, w = 860, h = 470, max = 7000, oferta = 1050;
+    const Y = v => y0 + h - v / max * h;
+    [0, 2000, 4000, 6000].forEach(v => {
+      el('line', { x1: x0, x2: x0 + w, y1: Y(v), y2: Y(v), stroke: C.regla, 'stroke-width': 1 }, s);
+      tx(s, x0 - 12, Y(v) + 7, v.toLocaleString('en-US'), { 'text-anchor': 'end', 'font-size': 18, 'font-family': MONO, fill: C.tinta3 });
+    });
+    const paso = w / datos.length, bw = paso * .62;
+    datos.forEach(([a, v, marca, proy], i) => {
+      const x = x0 + i * paso + (paso - bw) / 2;
+      barra(s, x, Y(v), bw, Y(0) - Y(v), proy ? C.neutro : (marca ? C.mango : C.neutro2), i,
+        `${a}: ${v.toLocaleString('en-US')} t${proy ? ' (proyectado)' : ''}`);
+      tx(s, x + bw / 2, Y(0) + 30, "'" + String(a).slice(2), { 'text-anchor': 'middle', 'font-size': 18, 'font-family': MONO, fill: C.tinta2 });
+      if (marca) tx(s, x + bw / 2, Y(v) - 14, '4,666 t', {
+        'text-anchor': 'middle', 'font-size': 21, 'font-weight': 700, 'font-family': MONO, fill: C.mango, class: 'aparece', style: '--o:6' });
+    });
+    tx(s, x0 + w, Y(6618) - 14, '6,618 t', { 'text-anchor': 'end', 'font-size': 19, 'font-family': MONO, fill: C.tinta2, class: 'aparece', style: '--o:8' });
+    // Oferta peruana actual
+    el('line', { x1: x0, x2: x0 + w, y1: Y(oferta), y2: Y(oferta), stroke: C.hoja, 'stroke-width': 3,
+      'stroke-dasharray': '10 7', class: 'aparece', style: '--o:9' }, s);
+    const g = el('g', { class: 'aparece', style: '--o:10' }, s);
+    el('rect', { x: x0 + 14, y: Y(oferta) - 44, width: 300, height: 34, rx: 8, fill: C.papel }, g);
+    tx(g, x0 + 24, Y(oferta) - 20, 'Oferta peruana: 1,050 t', { 'font-size': 20, 'font-weight': 700, fill: C.hoja });
+    // Leyenda
+    const ley = [[C.neutro2, 'Histórico'], [C.neutro, 'Proyectado (+6 % anual)']];
+    ley.forEach(([c, t], i) => {
+      el('rect', { x: x0 + i * 200, y: y0 + h + 62, width: 18, height: 18, rx: 4, fill: c }, s);
+      tx(s, x0 + i * 200 + 28, y0 + h + 78, t, { 'font-size': 19 });
+    });
+    tx(s, x0 + w, y0 + h + 78, 'toneladas por año', { 'text-anchor': 'end', 'font-size': 18, fill: C.tinta3 });
+  };
+
   // 1) Inversión: barra apilada proporcional con leyendas desacopladas sin cruces
   G.inversion = (s, D) => {
     const W = 1580, I = D.inversion, k = W / I.total, yBar = 60, hBar = 88;
