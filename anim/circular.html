@@ -24,6 +24,7 @@ const secador = new THREE.Group(); secador.position.set(-2.05, 0, .15); E.s.add(
 mk(2.35, .78, 1.65, mat(0xefe8da, .55), 0, .39, 0, secador);
 const vidrio = mk(2.42, .06, 1.72, new THREE.MeshPhysicalMaterial({ color: 0x8cc7d8, roughness: .12, transparent: true, opacity: .42 }), 0, 1.02, 0, secador);
 vidrio.rotation.z = -.18;
+const lSec = M3.logo(1.75); lSec.position.set(0, .4, .829); secador.add(lSec);       // logo MangoSol en el frente del presecador
 // Bandejas internas con láminas de mango secándose al sol
 for (let b = 0; b < 3; b++) {
   mk(1.9, .04, 1.25, mat(0x9aa4ad, .35, .6), 0, .32 + b * .2, 0, secador);
@@ -46,6 +47,7 @@ const vapores = Array.from({ length: 8 }, (_, i) => {
 const compost = new THREE.Group(); compost.position.set(.45, 0, .45); E.s.add(compost);
 mk(1.55, .24, 1.15, mat(0x8c6b43, .85), 0, .12, 0, compost);
 const lomo = new THREE.Mesh(new THREE.SphereGeometry(.62, 20, 14), mat(0x4b3521, .92));
+const lComp = M3.logo(.74); lComp.position.set(0, .12, .579); compost.add(lComp);   // logo en el borde de la cama de compost
 lomo.scale.set(1.05, .48, .75); lomo.position.y = .22; lomo.castShadow = true; compost.add(lomo);
 
 // Partículas de cáscara naranja que viajan del proceso al compost y brotes verdes hacia los árboles

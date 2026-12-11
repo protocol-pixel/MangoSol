@@ -38,6 +38,7 @@ const camara = new THREE.Group(); camara.position.set(2.45, 0, 0); E.s.add(camar
 mk(2.1, 1.48, 1.65, mat(0xe4eff4, .38, .15), 0, .74, 0, camara);
 mk(2.22, .12, 1.76, mat(0x2b6e8c, .42, .25), 0, 1.52, 0, camara);
 mk(.85, 1.05, .06, new THREE.MeshPhysicalMaterial({ color: 0x9ad8eb, roughness: .15, transparent: true, opacity: .48 }), -1.04, .58, 0, camara);
+const lCam = M3.logo(1.75); lCam.position.set(0, .82, .829); camara.add(lCam);   // logo MangoSol en el frente de la cámara fría
 const luzFria = new THREE.PointLight(0x7ad4ff, 1.2, 4, 2); luzFria.position.set(0, .9, 0); camara.add(luzFria);
 
 // Jabas viajando desde los dos valles soleados hacia la cámara fría y cajas saliendo a la derecha

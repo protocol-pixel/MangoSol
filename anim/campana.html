@@ -26,6 +26,7 @@ const matTecho = new THREE.MeshStandardMaterial({ color: 0x25855a, roughness: .4
 mk(1.75, 1.55, 1.68, matNave, 0, .78, 0);
 mk(1.88, .12, 1.8, matTecho, 0, 1.6, 0);
 mk(.42, .42, .05, new THREE.MeshBasicMaterial({ color: 0xffa345 }), 0, 1.05, .85);
+const lAlm = M3.logo(1.55); lAlm.position.set(0, .5, .845); E.s.add(lAlm);   // logo MangoSol en el almacén
 
 // Pallets de respaldo junto al almacén
 const pal = M3.pallet(2, true); pal.scale.setScalar(.58); pal.position.set(.15, 0, -1.35); E.s.add(pal);

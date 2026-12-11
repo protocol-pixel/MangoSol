@@ -47,6 +47,7 @@ chim.position.set(1.55, 1.72, -.2); planta.add(chim);
 const puerto = new THREE.Group(); puerto.position.set(8.6, 0, -.55); E.s.add(puerto);
 mk(3.4, .16, 2.2, mat(0xcfc8ba, .78), 0, .08, 0, puerto);
 mk(1.9, .78, .88, mat(0x123b68, .48, .35), -.4, .55, -.35, puerto);
+const lPuerto = M3.logo(1.6, 'azul'); lPuerto.position.set(-.4, .55, .094); puerto.add(lPuerto);   // contenedor MangoSol en Paita
 mk(1.9, .78, .88, mat(0xc8650a, .48, .25), -.4, 1.33, -.35, puerto);
 mk(1.9, .78, .88, mat(0x25855a, .48, .25), .85, .55, .25, puerto);
 

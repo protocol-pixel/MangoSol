@@ -38,6 +38,9 @@ mk(.12, .95, 4.56, mMuro, 5.88, .52, 0, gNave);               // muro este
 mk(9.25, .36, .12, mMuro, 1.3, .23, 2.26, gNave);             // muro sur rebajado en corte para ver el interior
 mk(.12, .95, 1.5, mMuro, -3.28, .52, -1.5, gNave);            // muro oeste recepción
 mk(.12, .95, 1.4, mMuro, -3.28, .52, 1.55, gNave);            // muro oeste despacho
+[[-1.5, 1.4], [1.55, 1.3]].forEach(([z, w]) => {                 // logo en la fachada oeste: recepción y despacho
+  const l = M3.logo(w); l.rotation.y = -Math.PI / 2; l.position.set(-3.345, .6, z); gNave.add(l);
+});
 mk(7.4, .78, .06, mVidrio, .45, .44, 0, gNave);               // mampara sanitaria zona sucia | zona limpia
 // Columnas y pórticos estructurales de acero
 for (let x = -3.2; x <= 5.8; x += 1.8) {
@@ -47,6 +50,7 @@ for (let x = -3.2; x <= 5.8; x += 1.8) {
 }
 // Cubierta parcial sobre el extremo este y colector de presecado solar
 mk(2.4, .06, 4.65, mat(0xd5cfc4, .5, .2), 4.75, 1.54, 0, gNave);
+const lTecho = M3.logo(2.1); lTecho.rotation.x = -Math.PI / 2; lTecho.position.set(4.75, 1.574, 1.25); gNave.add(lTecho);   // logo en la cubierta del presecado
 const panelSolar = mk(1.7, .05, 2.2, new THREE.MeshPhysicalMaterial({ color: 0x224866, roughness: .2, metalness: .4 }), 4.85, 1.62, -.9, gNave);
 panelSolar.rotation.z = -.08;
 
@@ -54,12 +58,14 @@ panelSolar.rotation.z = -.08;
 const gEquipos = new THREE.Group(); E.s.add(gEquipos);
 // Área 2: cámara fría (12-14 °C)
 mk(1.45, .74, 1.35, mat(0xd8e6ec, .35, .2), -1.1, .45, -1.15, gEquipos);
+const lFria = M3.logo(1.2); lFria.position.set(-1.1, .45, -.471); gEquipos.add(lFria);   // logo en la cámara fría
 // Área 3 y 4: tina de lavado y mesas de pelado en inox
 mk(1.15, .38, .85, mAcero, .75, .27, -1.15, gEquipos);
 mk(1.1, .04, .75, mat(0x52b6d4, .2), .75, .47, -1.15, gEquipos);
 mk(1.75, .34, .82, mAcero, 2.65, .25, -1.15, gEquipos);
 // Área 5B: túnel de secado GLP en el giro de la U (este)
 mk(1.35, .86, 2.85, mAcero, 4.75, .51, 0, gEquipos);
+const lTunel = M3.logo(1.2); lTunel.position.set(4.75, .62, 1.429); gEquipos.add(lTunel);   // logo en el túnel de secado
 mk(1.38, .36, 2.3, mTunel, 4.75, .52, 0, gEquipos);
 const luzTunel = new THREE.PointLight(0xff9638, 1.8, 4.5, 2);
 luzTunel.position.set(4.5, .7, 0); gEquipos.add(luzTunel);

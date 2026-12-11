@@ -20,6 +20,7 @@ const j3 = M3.jaba(0x2e7d41, true); j3.position.set(-8.5, -.95, .52); j3.rotatio
 
 // Tina de lavado por inmersión y aspersión al inicio (-6.3)
 caja(1.7, .65, 1.56, inox, -6.2, -.2, 0);
+const lTina = M3.logo(1.2); lTina.position.set(-6.2, -.2, .785); E.s.add(lTina);   // logo MangoSol en la tina de lavado
 const aguaMat = new THREE.MeshPhysicalMaterial({ color: 0x4db6d6, roughness: .15, transparent: true, opacity: .68, clearcoat: .9 });
 const agua = new THREE.Mesh(new THREE.PlaneGeometry(1.54, 1.4), aguaMat);
 agua.rotation.x = -Math.PI / 2; agua.position.set(-6.2, .15, 0); E.s.add(agua);
@@ -62,6 +63,7 @@ brillo.position.set(TC, .8, -.88); E.s.add(brillo);
 caja(TW - .38, .62, .05, inoxOsc, TC, .85, 1.01);
 const ventana = new THREE.Mesh(new THREE.PlaneGeometry(TW - .52, .48), new THREE.MeshBasicMaterial({ color: 0xffa648 }));
 ventana.position.set(TC, .85, 1.04); E.s.add(ventana);
+const lTun = M3.logo(1.15); lTun.position.set(TC, 1.36, 1.025); E.s.add(lTun);   // logo MangoSol sobre la ventana del túnel
 const calor = new THREE.PointLight(0xff9a40, 2.35, 5.8, 2); calor.position.set(TC, .9, 0); E.s.add(calor);
 caja(.7, .48, .7, new THREE.MeshStandardMaterial({ color: 0xb85518, roughness: .38, metalness: .25 }), TC - .2, 1.88, 0);
 const chimX = TC + .85, chimZ = -.32;
