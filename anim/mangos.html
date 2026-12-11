@@ -31,7 +31,7 @@ E.s.add(cajaExp);
 const BW = 1.7, BH = 2.55, BX = .3, BZ = .35;
 const cvB = document.createElement('canvas'); cvB.width = 640; cvB.height = 960;
 const gB = cvB.getContext('2d'), texB = new THREE.CanvasTexture(cvB); texB.anisotropy = 8;
-const DORADO = '#C9A25A', CREMA = '#F4EEE3', VERDE = '#14261C';
+const DORADO = '#C9A25A', CREMA = '#F4EEE3';
 let llenado = 0;                        // láminas que ya entraron (0..TOTAL)
 function logoSol(ctx, cx, cy, r, fondo) {
   // círculo naranja con franjas diagonales, como el logo de la simulación
@@ -43,14 +43,14 @@ function logoSol(ctx, cx, cy, r, fondo) {
 }
 function dibujarBolsa(total) {
   const W = 640, H = 960, g = gB;
-  const fondo = g.createLinearGradient(0, 0, 0, H); fondo.addColorStop(0, '#1B3326'); fondo.addColorStop(1, '#0F1D15');
+  const fondo = g.createLinearGradient(0, 0, 0, H); fondo.addColorStop(0, '#1E1E1E'); fondo.addColorStop(1, '#0A0A0A');
   g.fillStyle = fondo; g.fillRect(0, 0, W, H);
   // banda de sellado superior con muesca de apertura
-  g.fillStyle = '#0B1610'; g.fillRect(0, 0, W, 70);
+  g.fillStyle = '#050505'; g.fillRect(0, 0, W, 70);
   g.strokeStyle = 'rgba(244,238,227,.18)'; g.lineWidth = 2;
   for (let x = 0; x < W; x += 14) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x + 7, 52); g.stroke(); }
   g.strokeStyle = DORADO; g.lineWidth = 3; g.strokeRect(30, 96, W - 60, H - 126);       // filete dorado
-  logoSol(g, W / 2, 200, 78, '#1A3125');
+  logoSol(g, W / 2, 200, 78, '#161616');
   g.textAlign = 'center'; g.fillStyle = CREMA;
   g.font = 'bold 116px Georgia, "Times New Roman", serif'; g.fillText('MangoSol', W / 2, 385);
   g.fillStyle = DORADO; g.font = 'italic 40px Georgia, serif'; g.fillText('Mango Kent deshidratado', W / 2, 440);
@@ -87,7 +87,7 @@ function formaBolsa(abierta) {
 }
 formaBolsa(1);
 const matFrente = new THREE.MeshPhysicalMaterial({ map: texB, roughness: .62, clearcoat: .18, clearcoatRoughness: .7 });
-const matLado = new THREE.MeshPhysicalMaterial({ color: 0x14261c, roughness: .62, clearcoat: .18 });
+const matLado = new THREE.MeshPhysicalMaterial({ color: 0x141414, roughness: .62, clearcoat: .18 });
 const matBoca = new THREE.MeshStandardMaterial({ color: 0x060a08, roughness: .9 });
 const bolsa = new THREE.Group(); bolsa.position.set(BX, 0, BZ); E.s.add(bolsa);
 const cuerpoBolsa = new THREE.Mesh(geoBolsa, [matLado, matLado, matBoca, matLado, matFrente, matLado]);
