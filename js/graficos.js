@@ -78,8 +78,8 @@
     linea(s, `M${X(0)},${Y(ct(0))} L${X(qmax)},${Y(ct(qmax))}`, C.tinta, 3, 1);
     linea(s, `M${X(0)},${Y(0)} L${X(qmax)},${Y(it(qmax))}`, C.mango, 3, 2);
     tx(s, X(qmax) + 0, Y(it(qmax)) - 14, 'ingresos', { 'text-anchor': 'end', fill: C.tinta, 'font-weight': 600 });
-    tx(s, X(qmax) + 0, Y(ct(qmax)) + 34, 'costo total', { 'text-anchor': 'end', fill: C.tinta, 'font-weight': 600 });
-    tx(s, X(6), Y(P.cf) - 12, 'costo fijo', { 'font-size': 20 });
+    tx(s, X(qmax) + 0, Y(ct(qmax)) + 52, 'costo total', { 'text-anchor': 'end', fill: C.tinta, 'font-weight': 600 });
+    tx(s, X(qmax), Y(P.cf) + 30, 'costo fijo', { 'font-size': 20, 'text-anchor': 'end' });
     el('line', { x1: X(P.ventas_t), x2: X(P.ventas_t), y1: Y(0), y2: 30, stroke: C.tinta2, 'stroke-width': 1.5, 'stroke-dasharray': '3 6' }, s);
     tx(s, X(P.ventas_t) - 10, 52, `ventas: ${P.ventas_t.toFixed(1)} t`, { 'text-anchor': 'end', 'font-size': 22 });
     const pe = el('g', { class: 'aparece', style: '--o:7' }, s);
@@ -153,7 +153,7 @@
       el('line', { x1: X(v), x2: X(v), y1: y + lado * 14, y2: y + lado * 54, stroke: C.tinta2, 'stroke-width': 1.2 }, g);
       tx(g, X(v), y + lado * 70 + (lado > 0 ? 26 : 0), `${n} ${pct(v)}`, { 'text-anchor': 'middle', fill: C.tinta, 'font-weight': 600, 'font-size': 26 });
     });
-    tx(s, (X(T.WACC) + X(T.TIRE)) / 2, y + 112, `el proyecto rinde ${((T.TIRE - T.WACC) * 100).toFixed(1)} puntos más de lo que cuesta su capital`, { 'text-anchor': 'middle', fill: C.hoja, 'font-weight': 600, 'font-size': 24, class: 'aparece', style: '--o:7' });
+    tx(s, (X(T.WACC) + X(T.TIRE)) / 2, y + 150, `el proyecto rinde ${((T.TIRE - T.WACC) * 100).toFixed(1)} puntos más de lo que cuesta su capital`, { 'text-anchor': 'middle', fill: C.hoja, 'font-weight': 600, 'font-size': 24, class: 'aparece', style: '--o:7' });
   };
 
   // 7) VANE según el precio, y tornado
@@ -166,11 +166,11 @@
     tx(s, 0, 14, 'VANE, miles de US$', { 'font-size': 18 });
     el('rect', { x: X(pmin), y: Y(0), width: X(D.p_eq) - X(pmin), height: Y(vmin) - Y(0), fill: C.mango, opacity: .1 }, s);
     linea(s, 'M' + D.precio_van.map(([p, v]) => `${X(p)},${Y(v)}`).join(' L'), C.tinta, 3, 0);
-    [[D.p_eq, `US$ ${D.p_eq.toFixed(2)}: VANE = 0`, C.mango, 40, 46], [8.5, 'precio base US$ 8.50', C.tinta, -170, -20], [9.76, 'SUNAT 2024: US$ 9.76', C.tinta, -250, 20]].forEach(([p, t, col, dx, dy], i) => {
+    [[D.p_eq, `US$ ${D.p_eq.toFixed(2)}: VANE = 0`, C.mango, 40, 46], [8.5, 'precio base US$ 8.50', C.tinta, -170, -20], [9.76, 'SUNAT 2024: US$ 9.76', C.tinta, -24, -18]].forEach(([p, t, col, dx, dy], i) => {
       const v = D.precio_van.reduce((a, b) => Math.abs(b[0] - p) < Math.abs(a[0] - p) ? b : a)[1] * (p === D.p_eq ? 0 : 1);
       const g = el('g', { class: 'aparece', style: `--o:${i + 3}` }, s);
       titulo(el('circle', { cx: X(p), cy: Y(v), r: 9, fill: col, stroke: '#F4EEE3', 'stroke-width': 3 }, g), t);
-      tx(g, X(p) + dx, Y(v) + dy, t, { fill: C.tinta, 'font-weight': 600, 'font-size': 22 });
+      tx(g, X(p) + dx, Y(v) + dy, t, { fill: C.tinta, 'font-weight': 600, 'font-size': 22, 'text-anchor': p === 9.76 ? 'end' : 'start' });
     });
   };
   G.tornado = (s, D) => {
