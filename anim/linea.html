@@ -1,0 +1,71 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Línea de proceso de MangoSol</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><script src="../lib/three.min.js"></script><script src="mango3d.js"></script><script>
+// Repaso de la parte técnica: la línea procesa mango fresco → láminas → túnel de secado → cajas MangoSol.
+const E = M3.escena({ cam: [-3.5, 5.2, 12.5], mira: [.4, .2, 0], fov: 32 });
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.ShadowMaterial({ opacity: .22 }));
+suelo.rotation.x = -Math.PI / 2; suelo.position.y = -.95; suelo.receiveShadow = true; E.s.add(suelo);
+const inox = new THREE.MeshStandardMaterial({ color: 0xaab2b8, metalness: .6, roughness: .35 });
+const caja = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; E.s.add(o); return o; };
+// faja con banda que avanza
+const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; const g = cv.getContext('2d');
+g.fillStyle = '#2b2a27'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#3c3a36'; g.fillRect(0, 0, 10, 64);
+const tex = new THREE.CanvasTexture(cv);  // banda de caucho tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(28, 1);
+caja(14.6, .12, 1.3, new THREE.MeshStandardMaterial({ map: tex, roughness: .7 }), 0, 0, 0);
+caja(14.6, .18, .08, inox, 0, .06, .7); caja(14.6, .18, .08, inox, 0, .06, -.7);
+for (let x = -6.8; x <= 6.8; x += 1.7) { caja(.08, .9, .08, inox, x, -.5, .55); caja(.08, .9, .08, inox, x, -.5, -.55); }
+// estación de pelado y laminado, túnel de secado con resplandor
+caja(1.5, .12, 1.7, inox, -2.6, 1.25, 0); caja(.1, 1.2, 1.7, inox, -3.3, .65, 0); caja(.1, 1.2, 1.7, inox, -1.9, .65, 0);
+const T0 = .2, T1 = 3.6;
+caja(T1 - T0, .14, 1.9, inox, (T0 + T1) / 2, 1.55, 0); caja(T1 - T0, 1.5, .1, inox, (T0 + T1) / 2, .8, -.95); caja(T1 - T0, 1.5, .1, inox, (T0 + T1) / 2, .8, .95);
+const brillo = new THREE.Mesh(new THREE.PlaneGeometry(T1 - T0 - .1, 1.3), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: .25, side: THREE.DoubleSide }));
+brillo.position.set((T0 + T1) / 2, .8, -.89); E.s.add(brillo);
+// ventana frontal: deja ver el interior caliente del túnel
+const ventana = new THREE.Mesh(new THREE.PlaneGeometry(T1 - T0 - .5, .5), new THREE.MeshBasicMaterial({ color: 0xffa040 }));
+ventana.position.set((T0 + T1) / 2, .85, 1.01); E.s.add(ventana);
+const calor = new THREE.PointLight(0xff9a40, 2.2, 5, 2); calor.position.set((T0 + T1) / 2, .9, 0); E.s.add(calor);
+caja(.6, .5, .6, new THREE.MeshStandardMaterial({ color: 0x9a3b2a, roughness: .4 }), (T0 + T1) / 2, 1.88, 0);  // quemador
+// cajas de cartón al final y pallet
+const kraft = new THREE.MeshStandardMaterial({ color: 0xb98a55, roughness: .85 });
+caja(1.6, .16, 1.3, new THREE.MeshStandardMaterial({ color: 0x8b6b43, roughness: .9 }), 9.1, -.87, 0);
+function cajaAbierta() { const gr = new THREE.Group(), p = (w, h, d, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), kraft); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; gr.add(o); };
+  p(.9, .04, .7, 0, -.28, 0); p(.9, .56, .04, 0, 0, .33); p(.9, .56, .04, 0, 0, -.33); p(.04, .56, .7, .43, 0, 0); p(.04, .56, .7, -.43, 0, 0); return gr; }
+let abierta = cajaAbierta(); abierta.position.set(7.75, -.66, 0); E.s.add(abierta);
+const pila = [];
+// productos en la línea
+const fresca = new THREE.Color(0xf6a623), seca = new THREE.Color(0xc8650a), geoL = M3.geoLamina(3);
+const items = [];
+function nuevo() { const m = M3.mango(.3); m.rotation.set(Math.PI / 2, Math.random() * 6, 0); m.position.set(-7.2, .3, (Math.random() - .5) * .5); E.s.add(m);
+  const ls = []; for (let k = 0; k < 3; k++) { const l = new THREE.Mesh(geoL, M3.matFresca()); l.scale.setScalar(.36); l.visible = false; l.castShadow = true; E.s.add(l); ls.push(l); }
+  items.push({ m, ls, x: -7.2, z: m.position.z, cae: 0 }); }
+let prox = 0, caidas = 0, ult = 0;
+M3.animar(E, t => {
+  const dt = Math.min(t - ult, .05); ult = t;
+  tex.offset.x -= dt * 1.4 / (14.6 / 28);
+  if (t > prox) { nuevo(); prox = t + .75; }
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i];
+    if (it.x < 7.2) it.x += dt * 1.4;
+    const enLamina = it.x > -2.6, enTunel = it.x > T0 + .2 && it.x < T1 - .2, sale = it.x > T1 - .2;
+    it.m.visible = !enLamina; it.m.position.x = it.x; it.m.rotation.y += dt * 2;
+    it.ls.forEach((l, k) => {
+      l.visible = enLamina && !enTunel && it.cae < 1;
+      const off = (k - 1) * .32;
+      if (it.x >= 7.2) { it.cae = Math.min(1, it.cae + dt * 2.2); }
+      l.position.set(Math.min(it.x, 7.75) + off * .4, .14 - it.cae * .7, it.z + off);
+      l.rotation.set(0, k, 0);
+      if (sale) { l.material.color.copy(seca); l.scale.setScalar(.28); } else l.material.color.copy(fresca);
+    });
+    if (it.cae >= 1) { it.ls.forEach(l => E.s.remove(l)); E.s.remove(it.m); items.splice(i, 1); caidas++;
+      if (caidas % 6 === 0) {                                  // caja llena: se cierra y pasa al pallet
+        const tapa = new THREE.Mesh(new THREE.BoxGeometry(.92, .05, .72), kraft); tapa.position.y = .29; tapa.castShadow = true; abierta.add(tapa);
+        const n = pila.length % 6, fila = Math.floor(n / 2), col = n % 2;
+        abierta.position.set(8.75 + col * .95, -.5 + fila * .6, 0); pila.push(abierta);
+        if (pila.length > 6) { const v = pila.shift(); E.s.remove(v); }
+        abierta = cajaAbierta(); abierta.position.set(7.75, -.66, 0); E.s.add(abierta);
+      } }
+  }
+  calor.intensity = 2.2 + Math.sin(t * 2) * .3;
+  E.c.position.x = -3.5 + Math.sin(t * .1) * 1.2; E.c.lookAt(.4, .2, 0);
+});
+</script></body></html>
